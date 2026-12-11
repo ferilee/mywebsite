@@ -511,7 +511,10 @@ app.get('/', async (c) => {
       <div class="max-w-6xl mx-auto px-6">
 
         <section class="relative pt-32 pb-20 px-6 md:px-12 min-h-[85vh] flex items-center overflow-hidden">
-          <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 items-center gap-12 lg:gap-0 relative">
+          {/* Bara api di atas aurora tipis, hanya hero beranda; memudar di bawah sebelum kartu statistik. */}
+          <canvas id="bara-api-hero" aria-hidden="true" class="absolute inset-0 z-0 h-full w-full pointer-events-none" style="mask-image: linear-gradient(to bottom, black 78%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);"></canvas>
+          <script type="module" src="/static/bara-api.js"></script>
+          <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 items-center gap-12 lg:gap-0 relative z-10">
             <div class="z-20 text-center lg:text-left order-2 lg:order-1">
               <h1 class="text-4xl md:text-6xl font-black mb-6 leading-[1.1] tracking-tight" dangerouslySetInnerHTML={{ __html: heroTitle }}></h1>
               <p class="text-slate-400 text-sm md:text-base max-w-sm mb-10 leading-relaxed mx-auto lg:mx-0">{heroDesc}</p>

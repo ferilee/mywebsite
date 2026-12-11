@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ferilee-cache-v2';
+const CACHE_NAME = 'ferilee-cache-v3';
 
 const STATIC_ASSETS = [
   '/',
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   '/timeline',
   '/contact',
   '/static/style.css',
+  '/static/bara-api.js',
   '/static/manifest.json',
   '/static/ferilee.webp',
   '/static/favicon.png'
