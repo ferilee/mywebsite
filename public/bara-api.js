@@ -1,11 +1,15 @@
-// Animasi latar hero beranda: bara api sedikit di atas aurora yang sangat
-// tipis. Canvas-nya transparan, jadi gradasi marun dan pendaran statis
-// situs tetap terlihat; foto dan teks hero tetap yang utama. Hanya dimuat
-// di beranda, tidak di blog, artikel, admin, atau login.
+// Animasi latar seluruh beranda: bara api sedikit di atas aurora yang sangat
+// tipis. Canvas-nya fixed sepenuh viewport dan transparan, jadi gradasi
+// marun body tetap terlihat dan animasi berlanjut mulus saat halaman
+// digulir, tanpa tepi kotak section. Karena kini juga di belakang kartu
+// tembus pandang dan teks sepanjang halaman, kepekatannya sedikit lebih
+// rendah daripada versi hero saja. Hanya dimuat di beranda, tidak di blog,
+// artikel, admin, atau login.
 
-// Jumlah bara mengikuti luas hero tetapi dijepit: demo yang disetujui
-// berisi 46 butir di panel sekitar 700x330. Hero ponsel tinggi tetapi
+// Jumlah bara mengikuti luas viewport tetapi dijepit: demo yang disetujui
+// berisi 46 butir di panel sekitar 700x330. Viewport ponsel tinggi tetapi
 // sempit, jadi tingginya dibatasi dalam hitungan dan jumlahnya lebih sedikit.
+// Batas atas yang sama di viewport penuh membuat baranya lebih jarang.
 export function jumlahBara(lebar, tinggi) {
   var luas = Math.min(lebar * tinggi, lebar * 420);
   var jumlah = Math.round(luas / 5200);
@@ -13,7 +17,7 @@ export function jumlahBara(lebar, tinggi) {
   return Math.max(16, Math.min(maks, jumlah));
 }
 
-// Bara memudar saat mendekati atas hero.
+// Bara memudar saat mendekati atas viewport.
 export function pudarKeAtas(y, tinggi) {
   if (tinggi <= 0) return 0;
   return Math.max(0, Math.min(1, y / (tinggi * 0.35)));
@@ -25,7 +29,7 @@ export function pengaruhKursor(jarak) {
 }
 
 function mulai() {
-  var canvas = document.getElementById('bara-api-hero');
+  var canvas = document.getElementById('bara-api-latar');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -36,7 +40,6 @@ function mulai() {
   var bara = [];
   var kursor = null;
   var acuan = { x: 0, y: 0 };
-  var terlihat = true;
   var raf = 0;
   var terakhir = 0;
   var gerakMinimum = window.matchMedia &&
@@ -71,17 +74,19 @@ function mulai() {
 
   function gambarAurora() {
     // Cahaya studio merah dan teal, jauh lebih tipis daripada aksen situs.
+    // Radiusnya mengikuti lebar viewport agar tetap berupa pendaran luas.
+    var skala = Math.max(0.8, Math.min(1.6, lebar / 1050));
     pendaran(lebar * 0.78 + Math.cos(waktu * 0.2) * 50,
-      tinggi * 0.32 + Math.sin(waktu * 0.28) * 34, 280, 'rgba(217,4,41,0.22)');
+      tinggi * 0.32 + Math.sin(waktu * 0.28) * 34, 280 * skala, 'rgba(217,4,41,0.16)');
     pendaran(lebar * 0.16 + Math.sin(waktu * 0.16) * 40,
-      tinggi * 0.84 + Math.cos(waktu * 0.24) * 26, 240, 'rgba(150,10,28,0.18)');
+      tinggi * 0.84 + Math.cos(waktu * 0.24) * 26, 240 * skala, 'rgba(150,10,28,0.13)');
     pendaran(lebar * 0.95 + Math.cos(waktu * 0.15 + 2) * 36,
-      tinggi * 0.76 + Math.sin(waktu * 0.22) * 30, 200, 'rgba(13,148,136,0.15)');
-    pendaran(acuan.x, acuan.y, 150, 'rgba(255,70,70,0.12)');
+      tinggi * 0.76 + Math.sin(waktu * 0.22) * 30, 200 * skala, 'rgba(13,148,136,0.11)');
+    pendaran(acuan.x, acuan.y, 150, 'rgba(255,70,70,0.10)');
   }
 
   function gambarBara(dt) {
-    var kepekatan = lebar < 640 ? 0.75 : 1;
+    var kepekatan = lebar < 640 ? 0.65 : 0.85;
     for (var i = 0; i < bara.length; i++) {
       var b = bara[i];
       b.y -= b.kecepatan * dt;
@@ -117,7 +122,7 @@ function mulai() {
 
   function bingkai(sekarang) {
     raf = window.requestAnimationFrame(bingkai);
-    if (document.hidden || !terlihat) {
+    if (document.hidden) {
       terakhir = sekarang;
       return;
     }
@@ -147,33 +152,21 @@ function mulai() {
   }
 
   function gerakKursor(kejadian) {
-    var kotak = canvas.getBoundingClientRect();
-    var x = kejadian.clientX - kotak.left;
-    var y = kejadian.clientY - kotak.top;
-    kursor = x >= 0 && x <= kotak.width && y >= 0 && y <= kotak.height
-      ? { x: x, y: y }
-      : null;
+    // Canvas fixed sepenuh viewport: koordinat kursor langsung terpakai.
+    kursor = { x: kejadian.clientX, y: kejadian.clientY };
   }
 
   var pengamatUkuran = null;
-  var pengamatTampil = null;
   if (window.ResizeObserver) {
     pengamatUkuran = new ResizeObserver(ukur);
     pengamatUkuran.observe(canvas);
   } else {
     window.addEventListener('resize', ukur);
   }
-  if (window.IntersectionObserver) {
-    pengamatTampil = new IntersectionObserver(function (entri) {
-      terlihat = entri[0].isIntersecting;
-    });
-    pengamatTampil.observe(canvas);
-  }
   window.addEventListener('pointermove', gerakKursor, { passive: true });
   window.addEventListener('pagehide', function () {
     if (raf) window.cancelAnimationFrame(raf);
     if (pengamatUkuran) pengamatUkuran.disconnect();
-    if (pengamatTampil) pengamatTampil.disconnect();
     window.removeEventListener('resize', ukur);
     window.removeEventListener('pointermove', gerakKursor);
   }, { once: true });

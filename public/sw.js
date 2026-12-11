@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ferilee-cache-v3';
+const CACHE_NAME = 'ferilee-cache-v4';
 
 const STATIC_ASSETS = [
   '/',

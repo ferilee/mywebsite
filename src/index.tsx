@@ -508,12 +508,14 @@ app.get('/', async (c) => {
 
   return c.html(
     <Layout title="Ferilee | Portofolio" user={user} needsProfiling={c.var.needsProfiling} currentPath="/">
+      {/* Bara api di atas aurora tipis sebagai latar seluruh beranda: fixed sepenuh
+          viewport di belakang semua konten, supaya tidak ada tepi kotak section.
+          Hanya beranda; blog, artikel, admin, dan login tetap bersih. */}
+      <canvas id="bara-api-latar" aria-hidden="true" class="fixed inset-0 -z-10 h-full w-full pointer-events-none"></canvas>
+      <script type="module" src="/static/bara-api.js"></script>
       <div class="max-w-6xl mx-auto px-6">
 
         <section class="relative pt-32 pb-20 px-6 md:px-12 min-h-[85vh] flex items-center overflow-hidden">
-          {/* Bara api di atas aurora tipis, hanya hero beranda; memudar di bawah sebelum kartu statistik. */}
-          <canvas id="bara-api-hero" aria-hidden="true" class="absolute inset-0 z-0 h-full w-full pointer-events-none" style="mask-image: linear-gradient(to bottom, black 78%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);"></canvas>
-          <script type="module" src="/static/bara-api.js"></script>
           <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 items-center gap-12 lg:gap-0 relative z-10">
             <div class="z-20 text-center lg:text-left order-2 lg:order-1">
               <h1 class="text-4xl md:text-6xl font-black mb-6 leading-[1.1] tracking-tight" dangerouslySetInnerHTML={{ __html: heroTitle }}></h1>
