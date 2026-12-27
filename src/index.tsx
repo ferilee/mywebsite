@@ -69,6 +69,7 @@ const projectCategories = [
   'Media & Konten',
   'Sistem Internal',
   'Eksperimen & Prototipe',
+  'Arsip',
   'Lainnya',
 ];
 
